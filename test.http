@@ -1,0 +1,77 @@
+### Meshy Orchestrator - REST Client Test File
+### Use with VS Code REST Client extension
+
+### Variables
+@baseUrl = http://localhost:8787
+
+### =====================
+### Health Check
+### =====================
+
+GET {{baseUrl}}/health
+
+### =====================
+### Start a Text-to-3D Job
+### =====================
+
+POST {{baseUrl}}/start
+Content-Type: application/json
+
+{
+  "type": "text_to_3d",
+  "prompt": "A cute cartoon robot character with big eyes",
+  "art_style": "cartoon"
+}
+
+### =====================
+### Start a Rigging Job
+### =====================
+
+POST {{baseUrl}}/start
+Content-Type: application/json
+
+{
+  "type": "rigging",
+  "model_url": "https://example.com/path/to/your/model.glb"
+}
+
+### =====================
+### Start an Image-to-3D Job
+### =====================
+
+POST {{baseUrl}}/start
+Content-Type: application/json
+
+{
+  "type": "image_to_3d",
+  "image_url": "https://example.com/path/to/your/image.png"
+}
+
+### =====================
+### Check Task Status
+### Replace <TASK_ID> with actual task ID from /start response
+### =====================
+
+GET {{baseUrl}}/status?task_id=<TASK_ID>
+
+### =====================
+### Download Completed Model
+### Replace <TASK_ID> with actual task ID
+### =====================
+
+GET {{baseUrl}}/download?task_id=<TASK_ID>
+
+### =====================
+### Simulate Webhook Callback (for testing)
+### =====================
+
+POST {{baseUrl}}/webhook/meshy
+Content-Type: application/json
+X-Meshy-Sig: test-signature
+
+{
+  "task_id": "test-task-123",
+  "status": "completed",
+  "progress": 100,
+  "download_url": "https://example.com/model.glb"
+}

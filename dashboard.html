@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meshy Orchestrator Dashboard</title>
+    <style>
+        :root {
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --accent-blue: #00d4ff;
+            --accent-purple: #7b2cbf;
+            --accent-green: #00ff88;
+            --accent-yellow: #ffd93d;
+            --accent-red: #ff6b6b;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0c0;
+            --border-color: #2d2d5a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-badge.online {
+            background: rgba(0, 255, 136, 0.15);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .stat-card.blue::before {
+            background: var(--accent-blue);
+        }
+
+        .stat-card.purple::before {
+            background: var(--accent-purple);
+        }
+
+        .stat-card.green::before {
+            background: var(--accent-green);
+        }
+
+        .stat-card.yellow::before {
+            background: var(--accent-yellow);
+        }
+
+        .stat-card.red::before {
+            background: var(--accent-red);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .jobs-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .jobs-table th,
+        .jobs-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .jobs-table th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .jobs-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pill.queued {
+            background: rgba(255, 217, 61, 0.15);
+            color: var(--accent-yellow);
+        }
+
+        .status-pill.processing {
+            background: rgba(0, 212, 255, 0.15);
+            color: var(--accent-blue);
+        }
+
+        .status-pill.completed {
+            background: rgba(0, 255, 136, 0.15);
+            color: var(--accent-green);
+        }
+
+        .status-pill.failed {
+            background: rgba(255, 107, 107, 0.15);
+            color: var(--accent-red);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-primary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        #output {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .task-id {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--accent-blue);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Meshy Orchestrator</h1>
+            <span class="status-badge online" id="serverStatus">● Online</span>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="stat-value" id="statQueued">0</div>
+                <div class="stat-label">Queued</div>
+            </div>
+            <div class="stat-card purple">
+                <div class="stat-value" id="statProcessing">0</div>
+                <div class="stat-label">Processing</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-value" id="statCompleted">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card red">
+                <div class="stat-value" id="statFailed">0</div>
+                <div class="stat-label">Failed</div>
+            </div>
+        </div>
+
+        <!-- New Job Form -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">🚀 Start New Job</h2>
+            </div>
+
+            <form id="jobForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="jobType">Job Type</label>
+                        <select id="jobType">
+                            <option value="text_to_3d">Text to 3D</option>
+                            <option value="image_to_3d">Image to 3D</option>
+                            <option value="rigging">Rigging</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="artStyle">Art Style</label>
+                        <select id="artStyle">
+                            <option value="cartoon">Cartoon</option>
+                            <option value="realistic">Realistic</option>
+                            <option value="sculpture">Sculpture</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group" id="promptGroup">
+                    <label for="prompt">Prompt</label>
+                    <textarea id="prompt" rows="3" placeholder="Describe your 3D model..."></textarea>
+                </div>
+
+                <div class="form-group" id="urlGroup" style="display: none;">
+                    <label for="assetUrl">Asset URL</label>
+                    <input type="url" id="assetUrl" placeholder="https://example.com/model.glb">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Start Job</button>
+            </form>
+        </div>
+
+        <!-- Output -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">📋 Output</h2>
+                <button class="btn btn-secondary" onclick="clearOutput()">Clear</button>
+            </div>
+            <div id="output"></div>
+        </div>
+
+        <!-- Recent Jobs -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">📊 Recent Jobs</h2>
+                <button class="btn btn-secondary" onclick="refreshJobs()">Refresh</button>
+            </div>
+            <table class="jobs-table">
+                <thead>
+                    <tr>
+                        <th>Task ID</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Progress</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="jobsTable">
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--text-secondary);">
+                            No jobs yet. Start one above!
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Auto-detect BASE_URL from URL parameter or default to localhost
+        const urlParams = new URLSearchParams(window.location.search);
+        const BASE_URL = urlParams.get('api') || 'http://localhost:8787';
+        const jobs = new Map();
+
+        // Handle job type change
+        document.getElementById('jobType').addEventListener('change', (e) => {
+            const type = e.target.value;
+            const promptGroup = document.getElementById('promptGroup');
+            const urlGroup = document.getElementById('urlGroup');
+
+            if (type === 'text_to_3d') {
+                promptGroup.style.display = 'block';
+                urlGroup.style.display = 'none';
+            } else {
+                promptGroup.style.display = 'none';
+                urlGroup.style.display = 'block';
+            }
+        });
+
+        // Submit job
+        document.getElementById('jobForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const type = document.getElementById('jobType').value;
+            const artStyle = document.getElementById('artStyle').value;
+            const prompt = document.getElementById('prompt').value;
+            const assetUrl = document.getElementById('assetUrl').value;
+
+            const body = { type, art_style: artStyle };
+
+            if (type === 'text_to_3d') {
+                body.prompt = prompt;
+            } else if (type === 'image_to_3d') {
+                body.image_url = assetUrl;
+            } else {
+                body.model_url = assetUrl;
+            }
+
+            log(`Starting ${type} job...`);
+
+            try {
+                const res = await fetch(`${BASE_URL}/start`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    log(`✓ Job started: ${data.task_id}`, 'success');
+                    jobs.set(data.task_id, { ...data, type, created: new Date() });
+                    renderJobs();
+                    pollJob(data.task_id);
+                } else {
+                    log(`✗ Error: ${data.error}`, 'error');
+                }
+            } catch (err) {
+                log(`✗ Request failed: ${err.message}`, 'error');
+            }
+        });
+
+        // Poll job status
+        async function pollJob(taskId) {
+            try {
+                const res = await fetch(`${BASE_URL}/status?task_id=${taskId}`);
+                const data = await res.json();
+
+                const job = jobs.get(taskId) || {};
+                jobs.set(taskId, { ...job, ...data });
+                renderJobs();
+
+                if (data.status === 'processing' || data.status === 'queued') {
+                    setTimeout(() => pollJob(taskId), 3000);
+                } else if (data.status === 'completed') {
+                    log(`✓ Job ${taskId} completed!`, 'success');
+                } else if (data.status === 'failed') {
+                    log(`✗ Job ${taskId} failed: ${data.error_message}`, 'error');
+                }
+            } catch (err) {
+                console.error('Poll error:', err);
+            }
+        }
+
+        // Render jobs table
+        function renderJobs() {
+            const tbody = document.getElementById('jobsTable');
+
+            if (jobs.size === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--text-secondary);">
+                            No jobs yet. Start one above!
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            let html = '';
+            jobs.forEach((job, taskId) => {
+                const progress = job.progress || 0;
+                const created = job.created ? new Date(job.created).toLocaleTimeString() : '-';
+
+                html += `
+                    <tr>
+                        <td><span class="task-id">${taskId.slice(0, 8)}...</span></td>
+                        <td>${job.type || '-'}</td>
+                        <td><span class="status-pill ${job.status || 'queued'}">${job.status || 'queued'}</span></td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-bar-fill" style="width: ${progress}%"></div>
+                            </div>
+                        </td>
+                        <td>${created}</td>
+                        <td>
+                            ${job.status === 'completed' ?
+                        `<a href="${BASE_URL}/download?task_id=${taskId}" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">Download</a>` :
+                        ''
+                    }
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            updateStats();
+        }
+
+        // Update stats
+        function updateStats() {
+            let queued = 0, processing = 0, completed = 0, failed = 0;
+
+            jobs.forEach(job => {
+                switch (job.status) {
+                    case 'queued': queued++; break;
+                    case 'processing': processing++; break;
+                    case 'completed': completed++; break;
+                    case 'failed': failed++; break;
+                }
+            });
+
+            document.getElementById('statQueued').textContent = queued;
+            document.getElementById('statProcessing').textContent = processing;
+            document.getElementById('statCompleted').textContent = completed;
+            document.getElementById('statFailed').textContent = failed;
+        }
+
+        // Log message
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const time = new Date().toLocaleTimeString();
+            const color = type === 'success' ? '#00ff88' : type === 'error' ? '#ff6b6b' : '#a0a0c0';
+            output.innerHTML += `<span style="color: ${color}">[${time}] ${message}</span>\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+        }
+
+        function refreshJobs() {
+            jobs.forEach((_, taskId) => pollJob(taskId));
+        }
+
+        // Health check
+        async function checkHealth() {
+            try {
+                const res = await fetch(`${BASE_URL}/health`);
+                const badge = document.getElementById('serverStatus');
+                if (res.ok) {
+                    badge.textContent = '● Online';
+                    badge.className = 'status-badge online';
+                } else {
+                    badge.textContent = '● Offline';
+                    badge.className = 'status-badge';
+                    badge.style.background = 'rgba(255, 107, 107, 0.15)';
+                    badge.style.color = '#ff6b6b';
+                }
+            } catch {
+                const badge = document.getElementById('serverStatus');
+                badge.textContent = '● Offline';
+                badge.className = 'status-badge';
+                badge.style.background = 'rgba(255, 107, 107, 0.15)';
+                badge.style.color = '#ff6b6b';
+            }
+        }
+
+        // Initialize
+        checkHealth();
+        setInterval(checkHealth, 30000);
+    </script>
+</body>
+
+</html>

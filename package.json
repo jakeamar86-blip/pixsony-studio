@@ -1,0 +1,32 @@
+{
+  "name": "meshy-orchestrator",
+  "version": "1.0.0",
+  "description": "Cloudflare Worker for orchestrating Meshy AI 3D model rigging with UE5 integration",
+  "main": "src/worker.ts",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "wrangler dev --local",
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:production": "npm run build && wrangler deploy --env production",
+    "types": "wrangler types",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "cloudflare-workers",
+    "meshy",
+    "3d-models",
+    "unreal-engine"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.5.0",
+    "@cloudflare/workers-types": "^4.20241218.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.0",
+    "wrangler": "^3.99.0"
+  }
+}

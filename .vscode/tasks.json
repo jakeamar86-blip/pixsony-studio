@@ -1,0 +1,50 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build",
+            "type": "shell",
+            "command": "tsc -p tsconfig.json",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$tsc"
+            ]
+        },
+        {
+            "label": "Dev: Worker (local)",
+            "type": "shell",
+            "command": "wrangler dev --local",
+            "isBackground": true,
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "Deploy: Worker",
+            "type": "shell",
+            "command": "npm run deploy",
+            "problemMatcher": []
+        },
+        {
+            "label": "UE5: Import (headless)",
+            "type": "shell",
+            "command": "\"C:\\Program Files\\Epic Games\\UE_5.4\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe\" \"D:/YourProj/YourProj.uproject\" -run=pythonscript -script=\"${workspaceFolder}/automation/import_ready_assets.py\" -unattended -nosplash -nop4",
+            "windows": {
+                "command": "\"C:\\Program Files\\Epic Games\\UE_5.4\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe\" \"D:/YourProj/YourProj.uproject\" -run=pythonscript -script=\"${workspaceFolder}/automation/import_ready_assets.py\" -unattended -nosplash -nop4"
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "Install Dependencies",
+            "type": "shell",
+            "command": "npm install",
+            "problemMatcher": []
+        }
+    ]
+}

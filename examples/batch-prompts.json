@@ -1,0 +1,27 @@
+[
+    {
+        "type": "text_to_3d",
+        "prompt": "A cute cartoon robot with big eyes and antenna",
+        "art_style": "cartoon"
+    },
+    {
+        "type": "text_to_3d",
+        "prompt": "A medieval knight armor set with detailed engravings",
+        "art_style": "realistic"
+    },
+    {
+        "type": "text_to_3d",
+        "prompt": "A fantasy dragon with wings spread wide",
+        "art_style": "cartoon"
+    },
+    {
+        "type": "text_to_3d",
+        "prompt": "A futuristic hovering drone with LED lights",
+        "art_style": "realistic"
+    },
+    {
+        "type": "text_to_3d",
+        "prompt": "A magical treasure chest overflowing with gold coins",
+        "art_style": "cartoon"
+    }
+]

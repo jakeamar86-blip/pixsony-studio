@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Wrangler Dev",
+            "request": "launch",
+            "type": "node-terminal",
+            "command": "wrangler dev --local"
+        },
+        {
+            "name": "Build & Run Dev",
+            "request": "launch",
+            "type": "node-terminal",
+            "command": "npm run build && wrangler dev --local"
+        }
+    ]
+}
